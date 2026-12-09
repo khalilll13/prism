@@ -38,7 +38,7 @@ The first build takes several minutes (it downloads Maven, npm and pip packages)
 
 | Email | Password | Role |
 |---|---|---|
-| amira.bensalah@clinic.test | `Demo-2026!` | GP (main demo account) |
+| salim.benbrahim@esprit | `Demo-2026!` | GP (main demo account) |
 | youssef.trabelsi@clinic.test | `Demo-2026!` | GP, must change the password at first sign-in |
 | admin@clinic.test | `Demo-2026!` | Administrator (accounts only, no medical data) |
 
