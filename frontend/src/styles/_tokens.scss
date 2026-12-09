@@ -1,0 +1,134 @@
+// Design tokens — the only place raw colours live.
+// Components use var(--token) only. Theme switch = data-theme on <html>.
+//
+// Contrast notes (WCAG AA, checked once per pair):
+//  - Light --coral-text darkened from #C2503A to #A8432F: the original was 3.74:1 on --warm
+//    (Moderate badge). Now 4.8:1 on --warm, 5.7:1 on --bg.
+//  - Light --muted darkened from #706476 to #6B5F71 so it passes 4.5:1 on --warm and --card-tint.
+//  - --field-border added: --line is decorative (1.6:1), form controls need 3:1.
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #fcfaf5;
+  --surface: #f7f2fc;
+  --card: #ffffff;
+  --card-tint: #f0e7fa;
+  --line: #d8c3f2;
+  --field-border: #8e79a3;
+  --accent: #77558c;
+  --primary: #4c3370;
+  --on-primary: #ffffff;
+  --ink: #2b1d33;
+  --muted: #6b5f71;
+  --coral: #ff937d;
+  --on-coral: #2b1d33;
+  --coral-text: #a8432f;
+  --warm: #ffe0d3;
+
+  --risk-low-bg: #f0e7fa;
+  --risk-low-fg: #4c3370;
+  --risk-moderate-bg: #ffe0d3;
+  --risk-moderate-fg: #a8432f;
+  --risk-high-bg: #ff937d;
+  --risk-high-fg: #2b1d33;
+
+  --success-bg: #e4f2ea;
+  --success-fg: #2d6a4a;
+
+  --focus: #77558c;
+  --scrim: rgb(43 29 51 / 0.42);
+  --shadow-float: 0 18px 40px -18px rgb(76 51 112 / 0.38), 0 4px 12px -6px rgb(76 51 112 / 0.18);
+  --float-surface: var(--card);
+  --disc-illustration-bg: var(--card-tint);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #1c1524;
+  --surface: #241b2e;
+  --card: #2d2238;
+  --card-tint: #362944;
+  --line: #4b3a5e;
+  --field-border: #85719b;
+  --accent: #c9a8e6;
+  --primary: #e3d2f5;
+  --on-primary: #1c1524;
+  --ink: #eee7f4;
+  --muted: #a99bb5;
+  --coral: #ff937d;
+  --on-coral: #1c1524;
+  --coral-text: #ffb4a3;
+  --warm: #4a2c2b;
+
+  --risk-low-bg: #362944;
+  --risk-low-fg: #d8c3f2;
+  --risk-moderate-bg: #4a2c2b;
+  --risk-moderate-fg: #ffb4a3;
+  --risk-high-bg: #ff937d;
+  --risk-high-fg: #1c1524;
+
+  --success-bg: #1f3a2d;
+  --success-fg: #a6dcbd;
+
+  --focus: #c9a8e6;
+  --scrim: rgb(10 6 14 / 0.6);
+  // Dark mode: a lighter surface instead of a shadow.
+  --shadow-float: 0 0 0 1px #4b3a5e;
+  --float-surface: #3a2d48;
+  --disc-illustration-bg: var(--card-tint);
+}
+
+:root {
+  --font: 'Nunito', ui-rounded, system-ui, sans-serif;
+
+  --fs-title: 30px;
+  --fs-section: 19px;
+  --fs-body: 15.5px;
+  --fs-small: 13px;
+  --fs-tiny: 12px;
+
+  --r-card: 20px;
+  --r-card-sm: 16px;
+  --r-field: 14px;
+  --r-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+// Printing always uses the light theme.
+@media print {
+  :root,
+  [data-theme='dark'] {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #f7f2fc;
+    --card: #ffffff;
+    --card-tint: #f0e7fa;
+    --line: #d8c3f2;
+    --field-border: #8e79a3;
+    --accent: #77558c;
+    --primary: #4c3370;
+    --on-primary: #ffffff;
+    --ink: #2b1d33;
+    --muted: #6b5f71;
+    --coral-text: #a8432f;
+    --warm: #ffe0d3;
+    --risk-low-bg: #f0e7fa;
+    --risk-low-fg: #4c3370;
+    --risk-moderate-bg: #ffe0d3;
+    --risk-moderate-fg: #a8432f;
+    --risk-high-bg: #ff937d;
+    --risk-high-fg: #2b1d33;
+  }
+}

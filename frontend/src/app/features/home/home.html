@@ -1,0 +1,138 @@
+<div class="page">
+  <header class="hero">
+    <div class="hl">
+      <p class="lbl">{{ today | appDate: 'long' }}</p>
+      <h1>{{ greeting() }}, {{ auth.displayName() }}</h1>
+      <p class="muted">
+        @if (visits() !== null) {
+          {{ visits()!.length }} visit{{ visits()!.length === 1 ? '' : 's' }} today · {{ taskCount() }} follow-up{{ taskCount() === 1 ? '' : 's' }} waiting
+        } @else { Loading your day… }
+      </p>
+    </div>
+    <form class="quick" role="search" (submit)="$event.preventDefault(); find()">
+      <label class="sr-only" for="home-q">Find a patient</label>
+      <div class="input-wrap">
+        <input id="home-q" class="input" type="search" placeholder="Find a patient by name or file number" [value]="search()" (input)="search.set($any($event.target).value)" />
+        <button class="input-action" type="submit" aria-label="Search"><app-icon name="search" [size]="18" /></button>
+      </div>
+      <a appButton variant="coral" routerLink="/patients/new"><app-icon name="plus" [size]="18" [stroke]="2.4" /> New patient</a>
+    </form>
+  </header>
+
+  @if (auth.failedAttemptNotice(); as ev) {
+    <div class="banner banner-warn notice" role="alert">
+      <app-icon name="shield" [size]="20" />
+      <div>
+        <strong>Someone tried to sign in to your account on {{ ev.timestamp | appDate: 'datetime' }}</strong>
+        from {{ ev.browser }} on {{ ev.device }}{{ ev.location ? ' near ' + ev.location : '' }} ({{ ev.ip }}). If this wasn’t you, change your password.
+        <div class="notice-actions">
+          <a appButton size="sm" routerLink="/settings/security">Review login history</a>
+          <button appButton size="sm" variant="ghost" type="button" (click)="auth.failedAttemptNotice.set(null)">It was me</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (error()) {
+    <app-error title="We couldn’t load your day." [message]="error()!" (retry)="load()" />
+  } @else {
+    <div class="grid">
+      <app-card class="today">
+        <div class="card-title"><h2>Today’s visits</h2><app-icon-disc name="clipboard" [size]="48" /></div>
+        @if (visits() === null) {
+          <app-skeleton [rows]="2" [height]="62" />
+        } @else if (visits()!.length === 0) {
+          <app-empty [compact]="true" art="clipboard" title="No visit started today" message="Open a patient’s file and start a visit." />
+        } @else {
+          <ul class="list">
+            @for (v of visits(); track v.id) {
+              <li>
+                <a class="list-row tint" [routerLink]="['/visits', v.id]">
+                  <span class="time">{{ v.startedAt | appDate: 'time' }}</span>
+                  <span class="grow"><span class="name">{{ v.patientName }}</span><br /><span class="meta">{{ v.patientFileNumber }}</span></span>
+                  @if (v.status === 'open') { <app-pill tone="coral">In progress</app-pill> } @else { <app-pill tone="line">Closed</app-pill> }
+                  <app-icon class="chev" name="arrow-right" [size]="18" />
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </app-card>
+
+      <app-card class="recent">
+        <div class="card-title"><h2>Recent patients</h2><a routerLink="/patients" class="small">All patients</a></div>
+        @if (recent() === null) {
+          <app-skeleton [rows]="3" [height]="52" />
+        } @else if (recent()!.length === 0) {
+          <app-empty [compact]="true" art="dataset-stack" title="No recent patients" message="Patients you open appear here." />
+        } @else {
+          <ul class="list">
+            @for (p of recent(); track p.id) {
+              <li>
+                <a class="list-row tint" [routerLink]="['/patients', p.id]">
+                  <span class="avatar-sm" aria-hidden="true">{{ p.firstName[0] }}{{ p.lastName[0] }}</span>
+                  <span class="grow"><span class="name">{{ p.firstName }} {{ p.lastName }}</span><br /><span class="meta">{{ p.age }} y · opened {{ rel(p.lastOpenedAt!) }}</span></span>
+                  @if (p.hasHighRisk) { <app-risk-badge level="high" suffix="" /> }
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </app-card>
+
+      <app-card class="follow" tone="card">
+        <div class="card-title">
+          <h2>Follow-ups</h2>
+          <app-icon-disc name="specimen-tube" [size]="48" />
+        </div>
+        <div class="fcols">
+          <section>
+            <h3 class="fh">High-risk results with no action <span class="cnt">{{ unactioned()?.length ?? '…' }}</span></h3>
+            @if (unactioned() === null) {
+              <app-skeleton [rows]="2" [height]="56" />
+            } @else if (unactioned()!.length === 0) {
+              <p class="muted small ok"><app-icon name="check" [size]="15" [stroke]="2.5" /> Every high-risk result has been referred or noted.</p>
+            } @else {
+              <ul class="list">
+                @for (s of unactioned(); track s.id) {
+                  <li>
+                    <a class="list-row warm" [routerLink]="['/visits', s.visitId]">
+                      <app-icon-disc [name]="diseaseArt[s.disease]" [size]="40" tone="card" />
+                      <span class="grow"><span class="name">{{ s.patientName }}</span><br /><span class="meta">{{ diseaseLabel[s.disease] }} · {{ s.createdAt | appDate }}</span></span>
+                      <app-risk-badge level="high" [probability]="s.probability" suffix="" />
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+          <section>
+            <h3 class="fh">Tests ordered, results not entered <span class="cnt">{{ tests()?.length ?? '…' }}</span></h3>
+            @if (tests() === null) {
+              <app-skeleton [rows]="2" [height]="56" />
+            } @else if (tests()!.length === 0) {
+              <p class="muted small ok"><app-icon name="check" [size]="15" [stroke]="2.5" /> No test is waiting for results.</p>
+            } @else {
+              <ul class="list">
+                @for (f of tests(); track f.id) {
+                  <li class="trow">
+                    <a class="list-row tint" [routerLink]="['/patients', f.patientId]">
+                      <span class="grow"><span class="name">{{ f.patientName }}</span><br /><span class="meta">{{ f.label }}</span></span>
+                      @if (f.dueDate) {
+                        @if (f.dueDate < todayIso) { <app-pill tone="warm">Overdue · {{ f.dueDate | appDate }}</app-pill> }
+                        @else { <app-pill>Due {{ f.dueDate | appDate }}</app-pill> }
+                      }
+                    </a>
+                    <button type="button" class="done" (click)="markDone(f)" [attr.aria-label]="'Mark done: ' + f.label + ' for ' + f.patientName" title="Mark done">
+                      <app-icon name="check" [size]="16" [stroke]="2.5" />
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        </div>
+      </app-card>
+    </div>
+  }
+</div>

@@ -1,0 +1,13 @@
+# Same line endings for everyone (Windows and Linux), and binary files left untouched
+* text=auto
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.joblib binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.ttf binary
+*.woff binary
+*.woff2 binary

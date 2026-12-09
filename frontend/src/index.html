@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" data-theme="light" class="no-transitions">
+<head>
+  <meta charset="utf-8">
+  <title>Prism</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+  <script>
+    // Apply the saved theme before the first paint so the page never flashes the wrong theme.
+    // Light is the default. The value is written by ThemeService (per user, last one wins on this device).
+    (function () {
+      var pref = 'light';
+      try { pref = localStorage.getItem('gp.theme') || 'light'; } catch (e) {}
+      var dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

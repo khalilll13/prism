@@ -1,0 +1,21 @@
+# Pinned: the saved models (.joblib) must be loaded with the versions they were trained with.
+scikit-learn==1.9.1
+catboost==1.2.10
+lightgbm==4.7.0
+shap==0.54.1
+numpy==2.5.3
+pandas==3.0.5
+joblib==1.6.0
+fastapi==0.166.0
+uvicorn==0.54.0
+pydantic==2.13.5
+python-multipart==0.0.32
+# documents: export PDF, read Prism data, OCR
+reportlab==5.0.1
+qrcode==8.2
+pypdf==6.17.0
+pdfplumber==0.11.10
+pypdfium2==5.14.0
+pytesseract==0.3.13
+opencv-python-headless==5.0.0.93
+pillow==12.3.0

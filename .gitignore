@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.angular/
+target/
+__pycache__/
+*.pyc
+catboost_info/
+.idea/
+.vscode/
+*.iml
+.DS_Store

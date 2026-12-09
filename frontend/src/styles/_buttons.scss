@@ -1,0 +1,113 @@
+// Buttons — applied through the [appButton] directive (works on <button> and <a>).
+
+.btn {
+  --btn-bg: var(--primary);
+  --btn-fg: var(--on-primary);
+  --btn-hover: color-mix(in srgb, var(--btn-bg) 88%, var(--ink));
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: inherit;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, transform 0.12s var(--ease-out), box-shadow 0.15s ease;
+
+  &:hover:not(:disabled):not([aria-disabled='true']) {
+    background: var(--btn-hover);
+  }
+  &:active:not(:disabled):not([aria-disabled='true']) {
+    transform: scale(0.97);
+  }
+  &:focus-visible {
+    outline-offset: 3px;
+    border-radius: var(--r-pill);
+  }
+  &:disabled,
+  &[aria-disabled='true'] {
+    // Solid colours instead of opacity: no see-through layers on tinted surfaces.
+    --btn-bg: var(--card-tint);
+    --btn-fg: var(--muted);
+    cursor: not-allowed;
+    transform: none;
+  }
+  &.btn-ghost:disabled {
+    --btn-bg: transparent;
+  }
+
+  &.btn-secondary {
+    --btn-bg: var(--card-tint);
+    --btn-fg: var(--primary);
+    --btn-hover: var(--line);
+  }
+  &.btn-ghost {
+    --btn-bg: transparent;
+    --btn-fg: var(--accent);
+    --btn-hover: var(--card-tint);
+  }
+  &.btn-coral {
+    --btn-bg: var(--coral);
+    --btn-fg: var(--on-coral);
+    --btn-hover: color-mix(in srgb, var(--coral) 85%, #ffffff);
+  }
+  &.btn-danger {
+    --btn-bg: var(--warm);
+    --btn-fg: var(--coral-text);
+    --btn-hover: color-mix(in srgb, var(--warm) 80%, var(--coral));
+  }
+
+  &.btn-sm {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+  &.btn-lg {
+    min-height: 52px;
+    padding: 0 26px;
+    font-size: 16px;
+  }
+  &.btn-block {
+    width: 100%;
+  }
+
+  // Coral round arrow button used between steps (deck cue)
+  &.btn-round {
+    width: 48px;
+    min-height: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 50%;
+    &.btn-sm {
+      width: 38px;
+      height: 38px;
+      min-height: 38px;
+    }
+  }
+
+  .btn-spinner {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2.5px solid currentColor;
+    border-right-color: transparent;
+    animation: btn-spin 0.7s linear infinite;
+  }
+}
+
+@keyframes btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

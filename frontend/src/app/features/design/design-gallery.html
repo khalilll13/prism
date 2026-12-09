@@ -1,0 +1,173 @@
+<div class="page">
+  <header class="g-head">
+    <div class="brand"><app-logo [size]="40" /><span>{{ appName }}</span></div>
+    <app-theme-toggle />
+  </header>
+
+  <div class="page-head">
+    <app-pill tone="label">Stage 1 · Design system</app-pill>
+    <h1>Tokens and base components</h1>
+    <p class="muted">Every component reads colours from tokens only. This page is showing the <strong>{{ themeName() }}</strong> theme.</p>
+  </div>
+
+  <!-- Colours -->
+  <section class="g-sec">
+    <h2>Colour tokens</h2>
+    <div class="swatches">
+      @for (s of swatches(); track s.name) {
+        <div class="sw">
+          <span class="chip" [style.background]="'var(' + s.name + ')'"></span>
+          <span class="sw-name">{{ s.name }}</span>
+          <span class="sw-val">{{ s.value }}</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Type -->
+  <section class="g-sec two">
+    <app-card>
+      <h2>Type · Nunito</h2>
+      <div class="type">
+        <p class="t-title">Page title 30 · 800</p>
+        <p class="t-sec">Section 19 · 800</p>
+        <p class="t-body">Body 15.5 · 400 — The values already in the file become a check for five diseases.</p>
+        <p class="t-small">Small 13 · 400 — from 12 Oct 2026</p>
+        <p class="t-num">128 <span>mg/dL</span></p>
+      </div>
+    </app-card>
+    <app-card>
+      <h2>Buttons</h2>
+      <div class="row">
+        <button appButton>Primary</button>
+        <button appButton variant="secondary">Secondary</button>
+        <button appButton variant="coral">Run all ready screenings</button>
+      </div>
+      <div class="row">
+        <button appButton variant="ghost">Ghost</button>
+        <button appButton variant="danger">Delete patient</button>
+        <button appButton disabled>Disabled</button>
+        <button appButton [loading]="true"><span class="btn-spinner" aria-hidden="true"></span> Saving…</button>
+      </div>
+      <div class="row">
+        <button appButton size="sm" variant="secondary">Small</button>
+        <button appButton size="lg">Large</button>
+        <button appButton variant="coral" [round]="true" aria-label="Next step"><app-icon name="arrow-right" [size]="20" [stroke]="2.5" /></button>
+        <button appButton variant="secondary" [round]="true" size="sm" aria-label="Previous step"><app-icon name="arrow-left" [size]="17" /></button>
+      </div>
+      <div class="row">
+        <button appButton variant="secondary" size="sm" (click)="toast.show('Visit saved as draft.')">Show a toast</button>
+        <button appButton variant="ghost" size="sm" (click)="toast.show('Could not send the referral. Try again.', 'error')">Error toast</button>
+      </div>
+    </app-card>
+  </section>
+
+  <!-- Pills and risk -->
+  <section class="g-sec two">
+    <app-card>
+      <h2>Pills</h2>
+      <div class="row">
+        <app-pill tone="label">Section label</app-pill>
+        <app-pill tone="line">Kidney panel</app-pill>
+        <app-pill tone="outline">Mock mode</app-pill>
+      </div>
+      <div class="row">
+        <app-pill>From 12 Oct 2026</app-pill>
+        <app-pill tone="success"><app-icon name="check" [size]="13" [stroke]="2.6" /> Ready</app-pill>
+        <app-pill tone="warm">Add serum creatinine</app-pill>
+        <app-pill tone="coral">2 follow-ups</app-pill>
+      </div>
+    </app-card>
+    <app-card>
+      <h2>Risk badges</h2>
+      <p class="small muted">Always word + colour; High also has an icon. The percentage is the patient’s estimated risk.</p>
+      <div class="row">
+        <app-risk-badge level="low" />
+        <app-risk-badge level="moderate" />
+        <app-risk-badge level="high" />
+      </div>
+      <div class="row">
+        <app-risk-badge level="low" [probability]="0.12" size="lg" />
+        <app-risk-badge level="moderate" [probability]="0.34" size="lg" />
+        <app-risk-badge level="high" [probability]="0.62" size="lg" />
+      </div>
+    </app-card>
+  </section>
+
+  <!-- Cards -->
+  <section class="g-sec">
+    <h2>Cards</h2>
+    <div class="cards">
+      <app-card><h3>Card</h3><p class="small muted">White on cream. No border.</p></app-card>
+      <app-card tone="tint"><h3>Tinted card</h3><p class="small muted">Lavender, for grouped content.</p></app-card>
+      <app-card tone="surface"><h3>Surface</h3><p class="small muted">Lavender wash, for panels.</p></app-card>
+      <app-card tone="warm"><h3>Warm</h3><p class="small">Peach, for things that need action.</p></app-card>
+    </div>
+  </section>
+
+  <!-- Composition preview -->
+  <section class="g-sec">
+    <h2>Screening card preview <span class="small muted">(composition only; built at stage 5)</span></h2>
+    <div class="screen-cards">
+      @for (x of diseases; track x.d; let i = $index) {
+        <app-card class="sc">
+          <div class="sc-top">
+            <app-icon-disc [name]="x.art" [size]="64" />
+            <h3>{{ x.label }}</h3>
+          </div>
+          @switch (i) {
+            @case (0) { <app-pill tone="success"><app-icon name="check" [size]="13" [stroke]="2.6" /> Ready to run</app-pill> }
+            @case (1) { <app-risk-badge level="high" [probability]="0.62" /> }
+            @case (2) { <app-pill tone="warm">Add serum creatinine</app-pill> }
+            @case (3) { <app-risk-badge level="low" [probability]="0.09" /> }
+            @default { <app-pill tone="line">5 values missing</app-pill> }
+          }
+          <p class="sc-foot">{{ disclaimer }}</p>
+        </app-card>
+      }
+    </div>
+  </section>
+
+  <!-- Illustrations -->
+  <section class="g-sec">
+    <h2>Icon discs · folded-paper set</h2>
+    <div class="discs">
+      @for (it of illustrations; track it[0]) {
+        <figure>
+          <app-icon-disc [name]="it[0]" [size]="88" />
+          <figcaption>{{ it[1] }}</figcaption>
+        </figure>
+      }
+    </div>
+  </section>
+
+  <!-- Form -->
+  <section class="g-sec two">
+    <app-card>
+      <h2>Form field</h2>
+      <div class="form">
+        <div class="field">
+          <label for="g-glu">Fasting blood glucose</label>
+          <div class="input-wrap">
+            <input id="g-glu" class="input" value="128" inputmode="decimal" />
+          </div>
+          <span class="field-hint">mg/dL · from 12 Oct 2026</span>
+        </div>
+        <div class="field">
+          <label for="g-bp">Systolic blood pressure</label>
+          <input id="g-bp" class="input" value="600" aria-invalid="true" aria-describedby="g-bp-e" />
+          <p class="field-error" id="g-bp-e"><app-icon name="alert" [size]="15" /> 600 mmHg is not possible. Check the value.</p>
+        </div>
+      </div>
+    </app-card>
+    <app-card>
+      <h2>Banners</h2>
+      <div class="form">
+        <div class="banner banner-info"><app-icon name="info" [size]="18" /><span>Values are pre-filled from the last visit.</span></div>
+        <div class="banner banner-warn"><app-icon name="alert" [size]="18" /><span><strong>Someone tried to sign in</strong> to your account last night.</span></div>
+        <div class="banner banner-success"><app-icon name="check" [size]="18" /><span>Referral sent to nephrology.</span></div>
+      </div>
+      <p class="small muted back"><a routerLink="/sign-in">Go to sign-in</a></p>
+    </app-card>
+  </section>
+</div>

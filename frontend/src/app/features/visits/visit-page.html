@@ -1,0 +1,136 @@
+<div class="page wide">
+  @if (error()) {
+    <app-error title="We couldn’t open this visit." [message]="error()!" (retry)="load()" />
+  } @else if (!visit() || !patient()) {
+    <app-skeleton [rows]="1" [height]="90" /><br /><app-skeleton [rows]="4" [height]="150" />
+  } @else {
+    @let v = visit()!;
+    @let p = patient()!;
+    <a class="back-link" [routerLink]="['/patients', p.id]"><app-icon name="arrow-left" [size]="16" /> {{ p.firstName }} {{ p.lastName }}’s file</a>
+
+    <header class="vh">
+      <app-icon-disc name="clipboard" [size]="68" />
+      <div class="vt">
+        <p class="lbl">{{ readonly() ? 'Closed visit' : 'Visit in progress' }}</p>
+        <h1>{{ p.firstName }} {{ p.lastName }}</h1>
+        <p class="muted">{{ p.fileNumber }} · {{ p.age }} years · {{ p.sex === 'female' ? 'Female' : 'Male' }} · started {{ v.startedAt | appDate: 'datetime' }}</p>
+      </div>
+      <div class="va">
+        @if (readonly()) {
+          <app-pill tone="line">Closed {{ v.closedAt | appDate: 'datetime' }}</app-pill>
+          <button appButton variant="secondary" type="button" (click)="printSummary()">Print summary</button>
+          <button appButton variant="secondary" type="button" [disabled]="exporting()" (click)="exportPdf()">{{ exporting() ? 'Preparing…' : 'Export PDF' }}</button>
+        } @else {
+          <span class="save" [attr.data-state]="saveState()" aria-live="polite">
+            @switch (saveState()) {
+              @case ('saving') { <span class="btn-spinner" aria-hidden="true"></span> Saving… }
+              @case ('dirty') { Unsaved changes }
+              @case ('error') { <app-icon name="alert" [size]="15" /> Not saved }
+              @default { <app-icon name="check" [size]="15" [stroke]="2.5" /> Saved {{ savedAt() | appDate: 'time' }} }
+            }
+          </span>
+          <input #docInput type="file" class="sr-only" accept="application/pdf,image/jpeg,image/png,image/webp,image/tiff"
+                 (change)="onFile($event)" aria-label="Choose a document to import" />
+          <button appButton variant="secondary" type="button" [disabled]="importing()" (click)="docInput.click()"
+                  title="A Prism PDF, a lab report PDF, or a photo of a lab report">
+            {{ importing() ? 'Reading…' : 'Import document' }}</button>
+          <button appButton variant="secondary" type="button" [disabled]="exporting()" (click)="exportPdf()">{{ exporting() ? 'Preparing…' : 'Export PDF' }}</button>
+          <button appButton variant="secondary" type="button" (click)="save()">Save draft</button>
+          <button appButton type="button" (click)="openClose()">Close visit</button>
+        }
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="form-col">
+        @if (!readonly()) {
+          <div class="banner banner-info intro">
+            <app-icon name="info" [size]="18" />
+            <span>Values are pre-filled from the patient’s file; the date on each shows when it was measured.
+              Change a value or tick <app-icon name="check" [size]="13" [stroke]="2.6" /> if it’s the same today. <span class="req">•</span> marks values a screening needs.</span>
+          </div>
+        }
+        <nav class="sec-nav no-print" aria-label="Sections">
+          @for (s of sections(); track s.id) {
+            <button type="button" (click)="jump(s.id)" [attr.aria-label]="sectionLabels[s.id] + ', ' + s.filled + ' of ' + s.fields.length + ' recorded'">{{ shortLabels[s.id] }} <span>{{ s.filled }}/{{ s.fields.length }}</span></button>
+          }
+        </nav>
+
+        @for (s of sections(); track s.id) {
+          <app-card class="sec" [id]="'sec-' + s.id" padding="sm">
+            <div class="sh">
+              <app-icon-disc [name]="sectionArt[s.id]" [size]="44" />
+              <h2>{{ sectionLabels[s.id] }}</h2>
+              <span class="cnt">{{ s.filled }} of {{ s.fields.length }} recorded</span>
+              @if (s.unitKey && s.units) {
+                <div class="seg-choice unit-seg" role="radiogroup" [attr.aria-label]="'Units for ' + sectionLabels[s.id]">
+                  @for (u of s.units; track u) {
+                    <button type="button" role="radio" [attr.aria-checked]="unitFor(s.unitKey) === u" (click)="setUnit(s.unitKey, u)">{{ u }}</button>
+                  }
+                </div>
+              }
+            </div>
+            <div class="fields">
+              @for (f of s.fields; track f.key) {
+                <app-value-field [field]="f" [mv]="values()[f.key]" [visitStart]="v.startedAt" [prefs]="prefs()"
+                                 [unitOverride]="unitOverride()[f.key]" [readonly]="readonly()" [required]="required().has(f.key)"
+                                 [class.wide]="f.kind === 'select' && f.options.length > 3" (changed)="onChange($event)" />
+              }
+            </div>
+          </app-card>
+        }
+      </div>
+
+      <aside class="side" aria-label="Screenings">
+        <div class="side-in">
+          <div class="side-h">
+            <h2>Screenings</h2>
+            @if (!readonly()) {
+              <button appButton variant="coral" size="sm" type="button" (click)="runAllReady()" [disabled]="readyCount() === 0 || running().size > 0">
+                Run all ready ({{ readyCount() }})
+              </button>
+            }
+          </div>
+          @for (d of diseases; track d; let i = $index) {
+            <app-screening-card [disease]="d" [readiness]="readiness()[i]" [result]="resultFor().get(d)"
+                                [referral]="resultFor().get(d) ? referralFor().get(resultFor().get(d)!.id) : undefined"
+                                [stale]="staleFor().has(d)" [busy]="running().has(d)" [readonly]="readonly()" [sexNote]="d === 'diabetes' ? diabetesNote() : null"
+                                (run)="run([d])" (goTo)="goToField($event)" (act)="onAct(d, $event)" (orderMissing)="orderMissing(d)" />
+          }
+        </div>
+      </aside>
+    </div>
+
+    <app-action-dialog [req]="action()" [patient]="p" [values]="values()" (done)="actionDone()" (cancel)="action.set(null)" />
+
+    <app-dialog [open]="closing()" labelId="close-title" (dismiss)="closing.set(false)">
+      <h2 id="close-title">Close this visit?</h2>
+      <p class="muted cd">After closing, values and results can’t be changed. Referrals and notes stay editable.</p>
+      @if (resultFor().size === 0) {
+        <p class="banner banner-info"><app-icon name="info" [size]="18" /> No screening was run during this visit.</p>
+      } @else {
+        <ul class="sum">
+          @for (s of resultFor().values(); track s.id) {
+            <li>
+              <span class="sn">{{ diseaseLabel[s.disease] }}</span>
+              @if (s.level) { <app-risk-badge [level]="s.level" [probability]="s.kind === 'guideline' ? null : s.probability" suffix="" /> }
+              @else { <span class="small">{{ resultText(s) }}</span> }
+              <span class="sa" [class.none]="!s.action">{{ s.action ? actionLabel[s.action] : 'No action' }}</span>
+            </li>
+          }
+        </ul>
+      }
+      @if (highUnactioned().length) {
+        <div class="banner banner-warn"><app-icon name="alert" [size]="18" />
+          <span><strong>{{ highUnactioned().length }} high-risk result{{ highUnactioned().length > 1 ? 's have' : ' has' }} no action yet.</strong> They’ll appear in your follow-ups on the home page.</span></div>
+      }
+      <div class="cacts">
+        <button appButton variant="ghost" type="button" (click)="closing.set(false)">Keep editing</button>
+        <button appButton type="button" (click)="confirmClose()" [disabled]="closeBusy()">Close visit</button>
+      </div>
+    </app-dialog>
+  }
+</div>
+
+<app-import-review [extraction]="extraction()" mode="visit" [patientSex]="patient()?.sex ?? null"
+                   (confirmed)="onReviewed($event)" (cancel)="extraction.set(null)" />

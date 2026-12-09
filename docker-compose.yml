@@ -1,0 +1,78 @@
+# Prism: four services, each in its own container.
+#   docker compose up --build      then open http://localhost
+#
+#   frontend    Angular, served by Nginx; /api is passed to the backend      port 80
+#   backend     Spring Boot: accounts, JWT, patients, visits, history          (inside only)
+#   ml-service  FastAPI: the five models, SHAP reasons, PDF export, OCR       (inside only)
+#   mysql       MySQL 8: the data, kept in the "mysql-data" volume             (inside only)
+#
+# The demo data is loaded the first time, into an empty database.
+# To start again from the demo data:  docker compose down -v && docker compose up
+#
+# phpMyAdmin (to look at the database) starts only when asked:
+#   docker compose --profile tools up -d phpmyadmin      then open http://localhost:8081 (prism / prism)
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: prism
+      MYSQL_USER: prism
+      MYSQL_PASSWORD: prism
+      MYSQL_ROOT_PASSWORD: prism-root
+      TZ: UTC
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uprism", "-pprism"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  ml-service:
+    build: ./ml-service
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/prism?allowPublicKeyRetrieval=true&useSSL=false
+      DB_USER: prism
+      DB_PASSWORD: prism
+      ML_URL: http://ml-service:8000
+      JWT_SECRET: ${JWT_SECRET:-prism-demo-secret-change-me-outside-the-demo-2026}
+      CLINIC_TIME_ZONE: Africa/Tunis
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ml-service:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    profiles: ["tools"]
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+    ports:
+      - "8081:80"
+    depends_on:
+      - mysql
+
+volumes:
+  mysql-data:
